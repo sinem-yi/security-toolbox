@@ -120,7 +120,6 @@
   <a href="#legal">5. 合法边界（必读）</a>
   <a href="#faq">6. 常见问题排查</a>
   <a href="#struct">7. 目录结构 / 加功能</a>
-  <a href="#build">8. 打包成 exe</a>
 </nav>
 
 <main>
@@ -128,16 +127,6 @@
 <header>
   <h1>Python 综合安全工具箱 · 使用手册</h1>
   <p>14 个功能 · 按渗透测试 5 步流水线分组 · 3 个自带靶场 · 全部本地可复现</p>
-  <p style="margin-top:10px">
-    <a href="课程笔记.html" style="display:inline-block;background:rgba(255,255,255,.18);color:#fff;
-       text-decoration:none;padding:6px 14px;border-radius:6px;font-size:13.5px">
-       📘 课程笔记 —— 7 节课的原理、思考题与踩坑清单 →
-    </a>
-    <a href="答辩演示提纲.html" style="display:inline-block;background:rgba(255,255,255,.18);color:#fff;
-       text-decoration:none;padding:6px 14px;border-radius:6px;font-size:13.5px;margin-left:8px">
-       🎤 答辩提纲 —— 5 分钟脚本与高频问答 →
-    </a>
-  </p>
 </header>
 
 <div class="box warn">
@@ -153,17 +142,16 @@
 
 <h3>环境要求</h3>
 <div class="kv">
-  <b>Python</b><span><code>C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe</code>（3.12.10，<b>自带 tkinter</b>）。这台机器上还有别的 Python（3.13），但它<b>没有 tkinter</b>，用它启动会报 <code>No module named 'tkinter'</code>——这也是打包 exe 时不能用它的原因。</span>
-  <b>依赖</b><span>requests 2.34.2 · dnspython 2.8.0 · paramiko 5.0.0</span>
+  <b>Python</b><span>3.10 及以上，<b>需自带 tkinter</b>（Windows 官方安装包默认包含；Linux 需另装 <code>python3-tk</code>）。验证方法：<code>python -c "import tkinter"</code> 不报错即可。</span>
+  <b>依赖</b><span>requests · dnspython · paramiko，见 <code>requirements.txt</code></span>
 </div>
 
 <h3>启动</h3>
-<pre><code>cd E:\02appfile\workbuddy\2026-09-08-10-52-57
-C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe run.py</code></pre>
+<pre><code>pip install -r requirements.txt
+python run.py</code></pre>
 
-<p>如果缺依赖：</p>
-<pre><code>C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe -m pip install requests dnspython paramiko
-# 注意用 python -m pip，不要裸敲 pip —— 后者可能装到另一个 Python 里</code></pre>
+<p>如果装依赖时报权限或找不到模块，改用 <code>python -m pip install -r requirements.txt</code>——
+<code>-m</code> 会强制使用当前这个 Python 自己的 pip，避免装到另一个解释器里。</p>
 
 <h3>推荐首次体验路线（约 10 分钟）</h3>
 <ol>
@@ -628,11 +616,10 @@ C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe run.py</code>
 <h2>6. 常见问题排查</h2>
 
 <h4>启动报 <code>No module named 'tkinter'</code></h4>
-<p>用错了 Python。请用 <b>Python312</b>：</p>
-<pre><code>C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe run.py</code></pre>
-<p>这台机器上的另一个 Python（3.13）没有 tkinter。<b>判断方法</b>：跑
-<code>python -c "import sys,tkinter; print(sys.executable, tkinter.TkVersion)"</code>，
-能打印出版本号、且不报错的那个才能用来启动本工具箱（打包 exe 同理）。</p>
+<p>当前这个 Python 没装 tkinter，换一个带 tkinter 的解释器来跑：</p>
+<pre><code>python -c "import sys,tkinter; print(sys.executable, tkinter.TkVersion)"</code></pre>
+<p>能打印出版本号、不报错的那个才能用。Windows 上通常重装官方安装包并勾选
+“tcl/tk and IDLE”即可；Linux 装 <code>python3-tk</code>。</p>
 
 <h4>装了包但运行时说找不到</h4>
 <p>裸敲 <code>pip install</code> 可能装到了另一个 Python。始终用 <code>python -m pip install &lt;包名&gt;</code>，且这个 <code>python</code> 就是你用来跑程序的那个。</p>
@@ -653,14 +640,17 @@ C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe run.py</code>
 <p>停止要等当前这一批请求返回（比如正在等的那个超时）。把超时调小，停止就更灵敏。</p>
 
 <h4>想扫自己的机器，该注意什么</h4>
-<p>之前扫出你本机 <b>3306（MySQL）在监听、445 对公网开放</b>。445 是勒索软件传播通道，3306 是数据库。建议关掉不用的服务，或用防火墙限制只对内网开放。</p>
+<p>扫自己的机器常常会暴露一些没意识到的东西：比如 <b>3306（MySQL）、445（SMB）</b>这类服务
+默认监听在 <code>0.0.0.0</code>，意思是整个局域网都能连。445 是勒索软件的主要传播通道，3306 是数据库端口，
+两者都不该对外网开放。建议关掉不用的服务，或用防火墙限制只对内网开放。</p>
 </section>
 
 <!-- ============ 7 目录结构 ============ -->
 <section id="struct">
 <h2>7. 目录结构 / 怎么加新功能</h2>
-<pre><code>E:\02appfile\workbuddy\2026-09-08-10-52-57\
+<pre><code>security-toolbox/
 ├── run.py                  ← 入口：python run.py
+├── requirements.txt        ← 依赖清单
 ├── 使用手册.html            ← 本文件
 ├── toolbox/                ← 主项目（包）
 │   ├── main.py             ← 主窗口：左菜单 + 右内容区（页面缓存）
@@ -700,50 +690,19 @@ C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe run.py</code>
 </div>
 </section>
 
-<section id="build">
-<h2>8. 打包成 exe（脱离 Python 运行）</h2>
-<p>想把工具箱拷到别的电脑上、或者演示时不希望对方装 Python，可以打包成一个 <b>独立的 exe</b>：双击就跑，不需要 Python 环境。</p>
-
-<h3>怎么打</h3>
-<p>项目里已经写好了打包脚本 <code>build_exe.py</code>，在项目根目录执行：</p>
-<pre><code>python build_exe.py             ← 单文件版（默认，推荐）
-python build_exe.py onedir       ← 文件夹版（启动略快，但 exe 不能单独拷走）
-python build_exe.py debug        ← 带控制台版（启动报错能看见，排查用）</code></pre>
-<p>第一次打包约 1 分钟，产物在 <code>dist\SecurityToolbox.exe</code>（约 <b>22 MB</b>，启动约 2 秒）。
-改了代码之后<b>重新跑一次这个脚本</b>即可覆盖旧产物。</p>
-
-<h3>两种模式怎么选</h3>
-<table>
-  <tr><th></th><th>单文件版（onefile，默认）</th><th>文件夹版（onedir）</th></tr>
-  <tr><td>产物</td><td>一个 exe</td><td>一个文件夹（里面 exe + 一堆依赖）</td></tr>
-  <tr><td>拷给别人</td><td>只发这一个文件</td><td>整个文件夹压缩后发</td></tr>
-  <tr><td>启动速度</td><td>约 2 秒（每次要先解压到临时目录）</td><td>稍快（不用解压）</td></tr>
-  <tr><td>适合</td><td><b>演示 / 交付</b></td><td>自己本机长期用</td></tr>
-</table>
-
-<h3>脚本里为什么要写一堆 --hidden-import</h3>
-<p>PyInstaller 是靠<b>顺着 import 语句静态分析</b>找依赖的，下面这几种情况它看不见，就会漏打包、运行时报
-<code>ModuleNotFoundError</code>：</p>
-<ul>
-  <li><b>dnspython（功能 12 子域名）</b>：在 <code>core_subdomain.py</code> 里是<b>函数内 import</b> 还包了
-      <code>try/except</code>——静态分析最容易漏。而且 <code>dns</code> 的 <code>rdtypes</code> 是<b>按需懒加载</b>的，
-      所以脚本里用 <code>--collect-submodules dns</code> 把整个子模块树收进来。</li>
-  <li><b>paramiko / requests</b>：虽然是顶层 import，但内部大量动态导入，显式声明一遍更稳。</li>
-</ul>
-<div class="box tip">
-  <p><b>判断依赖有没有漏的办法：</b>不要只看 <code>_internal</code> 目录——纯 Python 包会被打进 PYZ 归档，
-  在目录里是看不到的。真正可靠的办法是打一个带 <code>--console</code> 的自检 exe，让它把所有模块
-  <code>import</code> 一遍并逐个打印结果（项目打包时就是用这个方法验证的：14 个页面全部实例化通过、靶场+扫描全链路跑通）。</p>
-</div>
-
-<h3>已知注意事项</h3>
-<ul>
-  <li><b>杀毒软件可能误报</b>：PyInstaller 打包的 exe 是常见误报对象（因为它是"自解压程序"）。
-      如果 Windows Defender 拦截，加白名单即可；<b>不要</b>因为误报就去关整个杀软。</li>
-  <li><b>改代码后必须重新打包</b>：exe 里的代码是打包那一刻的快照，改源码不会影响已生成的 exe。</li>
-  <li><b>默认没有控制台窗口</b>（<code>--windowed</code>），这是 GUI 程序该有的样子；需要看报错时用 <code>debug</code> 模式。</li>
-  <li><b>打包不会改变任何功能行为</b>：靶场还是只监听 127.0.0.1，后门沙箱约束照旧。合法边界见第 5 章。</li>
-</ul>
+<section id="deps">
+<h2>8. 关于依赖的一个坑</h2>
+<p>三个第三方库都写在 <code>requirements.txt</code> 里，但其中 <b>dnspython</b>（功能 12 子域名爆破）比较特殊：
+它在 <code>core_subdomain.py</code> 里是<b>函数内 import</b>，而且包了 <code>try/except</code>——这样写的好处是
+没装 dnspython 时其余 13 个功能照常可用，只在进到子域名页面时才提示缺库。</p>
+<pre><code># core_subdomain.py
+try:
+    import dns.resolver
+    import dns.exception
+except ImportError:
+    ...  # 提示用户安装，其他功能不受影响</code></pre>
+<p><b>代价</b>是某些静态分析工具（比如 PyInstaller 打包时）看不到这个依赖。所以如果你的目标是打包分发，
+需要在打包命令里显式声明 <code>--hidden-import dns.resolver --collect-submodules dns</code>。</p>
 </section>
 
 <footer>Python 综合安全工具箱 · 使用手册 · 全部功能仅供授权测试与安全学习使用</footer>
