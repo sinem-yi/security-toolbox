@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 综合安全工具箱 · 使用手册</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#ffffff; --ink:#1f2328; --muted:#6b7280;
+    --line:#e3e6ea; --accent:#2563eb; --accent-soft:#eaf1fe;
+    --hi:#c0392b; --mid:#b45309; --low:#0f766e; --ok:#166534;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+    font-size:15px; line-height:1.75;
+  }
+  .wrap{display:flex; max-width:1180px; margin:0 auto; gap:28px; padding:28px 20px 80px}
+  /* 侧边目录 */
+  nav{
+    width:216px; flex:none; position:sticky; top:28px; align-self:flex-start;
+    max-height:calc(100vh - 56px); overflow:auto;
+  }
+  nav h4{margin:14px 0 6px; font-size:12px; color:var(--muted); letter-spacing:.06em}
+  nav a{
+    display:block; padding:4px 10px; border-left:3px solid transparent;
+    color:var(--ink); text-decoration:none; font-size:13.5px; border-radius:0 4px 4px 0;
+  }
+  nav a:hover{background:var(--accent-soft); border-left-color:var(--accent); color:var(--accent)}
+  main{flex:1; min-width:0}
+  /* 头部 */
+  header{
+    background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff;
+    border-radius:12px; padding:26px 30px; margin-bottom:22px;
+  }
+  header h1{margin:0 0 6px; font-size:25px}
+  header p{margin:0; opacity:.9; font-size:14px}
+  /* 卡片 / 章节 */
+  section{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:22px 26px; margin-bottom:18px;
+  }
+  h2{font-size:19px; margin:0 0 14px; padding-bottom:10px; border-bottom:2px solid var(--accent-soft)}
+  h3{font-size:16px; margin:22px 0 8px}
+  h3:first-of-type{margin-top:6px}
+  h4{font-size:14.5px; margin:14px 0 6px; color:#111827}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0; padding-left:22px}
+  li{margin:4px 0}
+  code{
+    background:#f1f3f6; border:1px solid var(--line); border-radius:4px;
+    padding:1px 5px; font-family:Consolas,"Courier New",monospace; font-size:13px; color:#b91c1c;
+  }
+  pre{
+    background:#1f2328; color:#e6edf3; border-radius:8px; padding:14px 16px;
+    overflow:auto; font-family:Consolas,"Courier New",monospace; font-size:13px; line-height:1.6;
+  }
+  pre code{background:none; border:none; color:inherit; padding:0}
+  table{width:100%; border-collapse:collapse; margin:12px 0; font-size:14px}
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top}
+  th{background:#f1f3f6; font-weight:600}
+  tbody tr:nth-child(even){background:#fafbfc}
+  /* 提示块 */
+  .box{border-radius:8px; padding:12px 16px; margin:12px 0; border-left:4px solid}
+  .box p{margin:4px 0}
+  .warn{background:#fef2f2; border-color:var(--hi)}
+  .tip{background:#eff6ff; border-color:var(--accent)}
+  .ok{background:#f0fdf4; border-color:var(--ok)}
+  .note{background:#fffbeb; border-color:var(--mid)}
+  /* 徽章 */
+  .tag{display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; margin-right:6px}
+  .t-hi{background:#fee2e2; color:#991b1b}
+  .t-mid{background:#fef3c7; color:#92400e}
+  .t-low{background:#ccfbf1; color:#115e59}
+  .t-net{background:#e0e7ff; color:#3730a3}
+  .t-off{background:#e5e7eb; color:#374151}
+  .t-target{background:#fce7f3; color:#9d174d}
+  /* 功能块 */
+  .fn{border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; background:#fcfcfd}
+  .fn > h3{margin-top:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .fn .num{
+    background:var(--accent); color:#fff; border-radius:6px;
+    padding:1px 9px; font-size:13px; font-weight:700;
+  }
+  .steps{counter-reset:s; list-style:none; padding-left:0}
+  .steps li{counter-increment:s; position:relative; padding-left:28px; margin:5px 0}
+  .steps li::before{
+    content:counter(s); position:absolute; left:0; top:2px;
+    width:20px; height:20px; border-radius:50%; background:var(--accent-soft);
+    color:var(--accent); font-size:12px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .kv{display:grid; grid-template-columns:96px 1fr; gap:4px 12px; font-size:14px; margin:8px 0}
+  .kv b{color:var(--muted); font-weight:600}
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:10px 0 30px}
+  @media(max-width:860px){
+    .wrap{flex-direction:column; padding:16px}
+    nav{width:auto; position:static; max-height:none; border:1px solid var(--line);
+        border-radius:10px; padding:12px 16px; background:var(--card)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <h4>开始</h4>
+  <a href="#start">1. 快速开始</a>
+  <a href="#ui">2. 界面通用操作</a>
+  <a href="#quick">3. 功能速查表</a>
+  <h4>功能详解</h4>
+  <a href="#fa">信息收集（5/6/7/12）</a>
+  <a href="#fb">扫描（3/4/13）</a>
+  <a href="#fc">爬虫（2）</a>
+  <a href="#fd">攻击利用（8/9/10/11）</a>
+  <a href="#fe">工具与报告（1/14）</a>
+  <h4>附录</h4>
+  <a href="#target">4. 三个自带靶场</a>
+  <a href="#legal">5. 合法边界（必读）</a>
+  <a href="#faq">6. 常见问题排查</a>
+  <a href="#struct">7. 目录结构 / 加功能</a>
+  <a href="#build">8. 打包成 exe</a>
+</nav>
+
+<main>
+
+<header>
+  <h1>Python 综合安全工具箱 · 使用手册</h1>
+  <p>14 个功能 · 按渗透测试 5 步流水线分组 · 3 个自带靶场 · 全部本地可复现</p>
+  <p style="margin-top:10px">
+    <a href="课程笔记.html" style="display:inline-block;background:rgba(255,255,255,.18);color:#fff;
+       text-decoration:none;padding:6px 14px;border-radius:6px;font-size:13.5px">
+       📘 课程笔记 —— 7 节课的原理、思考题与踩坑清单 →
+    </a>
+    <a href="答辩演示提纲.html" style="display:inline-block;background:rgba(255,255,255,.18);color:#fff;
+       text-decoration:none;padding:6px 14px;border-radius:6px;font-size:13.5px;margin-left:8px">
+       🎤 答辩提纲 —— 5 分钟脚本与高频问答 →
+    </a>
+  </p>
+</header>
+
+<div class="box warn">
+  <p><b>先读这一条：</b>本工具箱是<b>教学项目</b>，用于理解攻击原理以便更好地防御。
+  所有扫描、暴破、注入功能<b>只允许用于你自己拥有或明确授权的目标</b>——
+  本项目已为你准备 3 个本机靶场，就是为了让你<b>不需要碰真实目标</b>也能练手。</p>
+  <p>未经授权对他人系统实施扫描、入侵，违反《刑法》第 285 条，属刑事犯罪。</p>
+</div>
+
+<!-- ============ 1 快速开始 ============ -->
+<section id="start">
+<h2>1. 快速开始</h2>
+
+<h3>环境要求</h3>
+<div class="kv">
+  <b>Python</b><span><code>C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe</code>（3.12.10，<b>自带 tkinter</b>）。这台机器上还有别的 Python（3.13），但它<b>没有 tkinter</b>，用它启动会报 <code>No module named 'tkinter'</code>——这也是打包 exe 时不能用它的原因。</span>
+  <b>依赖</b><span>requests 2.34.2 · dnspython 2.8.0 · paramiko 5.0.0</span>
+</div>
+
+<h3>启动</h3>
+<pre><code>cd E:\02appfile\workbuddy\2026-09-08-10-52-57
+C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe run.py</code></pre>
+
+<p>如果缺依赖：</p>
+<pre><code>C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe -m pip install requests dnspython paramiko
+# 注意用 python -m pip，不要裸敲 pip —— 后者可能装到另一个 Python 里</code></pre>
+
+<h3>推荐首次体验路线（约 10 分钟）</h3>
+<ol>
+  <li>功能 <b>13</b>：点「启动靶场」→「开始扫描」，看 24 条命中；<b>取消勾选</b>「跳过软 404 检测」再扫一次，对比 192 条。</li>
+  <li>功能 <b>8</b>：点「启动靶场」→「开始猜解」，看它怎么一位一位把 admin 的密码“问”出来。</li>
+  <li>功能 <b>11</b>：点「启动靶场」→「开始暴破」，看弱密码 <code>123456</code> 多久被撞出来。</li>
+  <li>功能 <b>14</b>：点「刷新」→ 勾选刚才跑过的几个 → 「生成报告」，得到一份 HTML 渗透报告。</li>
+</ol>
+<div class="box tip">
+  <p><b>为什么推荐先玩 13 / 8 / 11？</b>这三个都<b>自带靶场</b>，点一下按钮靶机就在本机起来了，不需要你装虚拟机、不需要联网，也不会碰到任何真实系统。</p>
+</div>
+</section>
+
+<!-- ============ 2 界面通用操作 ============ -->
+<section id="ui">
+<h2>2. 界面通用操作</h2>
+
+<h3>首页 · 导览</h3>
+<p>启动后第一屏就是首页：上半部分是<b>渗透测试流水线</b>（信息收集 → 扫描 → 爬虫 → 攻击利用 → 报告交付），
+<b>每个功能名都是按钮，点一下直接跳过去</b>；下半部分显示<b>本次会话已经用过哪些功能</b>，用够两个以上会提示你可以去汇总报告了。</p>
+<p>任何时候想回到首页，点左侧菜单最上方的「首页 · 导览」。</p>
+
+<h3>左侧菜单</h3>
+<p>顶部有一个「首页 · 导览」按钮，下面是按<b>渗透测试 5 步流水线</b>分组的功能，每个分组下直接显示功能名称。</p>
+<div class="box tip">
+  <p><b>小窗口也能滚动：</b>把窗口高度拉小、左侧菜单显示不全时，可以拖动菜单右侧的滚动条上下翻；也可以把鼠标移到左侧菜单区，直接用鼠标滚轮滚动。</p>
+</div>
+<ul>
+  <li><b>信息收集 · 被动</b>：whois 查询 · 子域名爆破 · IP 查询 · IP 信息查询</li>
+  <li><b>扫描 · 主动</b>：主机扫描 · 端口扫描 · 目录/敏感文件扫描</li>
+  <li><b>爬虫</b>：多线程爬虫</li>
+  <li><b>攻击 · 利用</b>：布尔盲注 · 数据库脱库 · SSH 暴破 · 后门控制</li>
+  <li><b>工具</b>：随机密码生成</li>
+  <li><b>报告 · 交付</b>：渗透报告生成</li>
+</ul>
+<div class="box tip">
+  <p>早期版本会在按钮上显示 <code>7. whois 查询  ✓</code> 这种序号和完成标记；现在 14 项功能已全部实现，就去掉了序号和 <b>✓</b>，只保留功能名，界面更清爽。</p>
+</div>
+
+<h3>页面缓存：切来切去不会丢结果</h3>
+<p>所有页面都是<b>第一次点击时才创建，之后一直复用</b>（用 <code>tkraise()</code> 把要看的那一页提到最上层，而不是销毁重建）。所以你在端口扫描页扫完，切到别的页再切回来，<b>结果还在</b>。</p>
+<div class="box note">
+  <p><b>副作用（功能 14 会受它影响）：</b>报告生成器只能收集到<b>你打开过的页面</b>的数据。没点过的功能不会出现在报告里——这是懒加载的正常表现，不是 bug。</p>
+</div>
+
+<h3>结果表格的四条约定（所有带表格的页面都一样）</h3>
+<table>
+  <thead><tr><th style="width:130px">约定</th><th>怎么用</th></tr></thead>
+  <tbody>
+    <tr><td><b>悬停看全内容</b></td><td>鼠标停在任意一格上，会弹出完整内容。单元格显示不全时用这个看。</td></tr>
+    <tr><td><b>选中看详情</b></td><td>点某一行，下方详情区显示<b>这一行</b>的完整信息。<b>不是</b>显示最近一条——你选中哪条就显示哪条。</td></tr>
+    <tr><td><b>详情区可拖动</b></td><td>表格和详情区之间有一条分隔条，用鼠标上下拖可以调整比例（默认详情区约占 1/4）。</td></tr>
+    <tr><td><b>水平滚动</b></td><td>表格下方有横向滚动条，列太宽时拖出来看。</td></tr>
+  </tbody>
+</table>
+
+<h3>结果不清空机制</h3>
+<p>耗时功能（扫描 / 暴破 / 爬虫）的结果表是<b>累积式</b>的：再次扫描会更新已有行、新增新行，<b>不会自动清空</b>。要清请点「清空结果」按钮。端口/主机扫描还会在你<b>换了目标</b>的时候自动清一次。</p>
+
+<h3>停止按钮</h3>
+<p>所有耗时操作都有「停止」。它是靠 <code>threading.Event()</code> 实现的——算法在循环里不断检查这个标志，所以停止会很及时（不会等到全部跑完）。</p>
+<div class="box tip">
+  <p><b>为什么界面不会卡死？</b>耗时算法跑在<b>后台线程</b>，结果通过队列送回主线程，主线程每 60 毫秒收一次更新 UI。这是本项目所有耗时功能的统一模式。</p>
+</div>
+</section>
+
+<!-- ============ 3 速查表 ============ -->
+<section id="quick">
+<h2>3. 功能速查表</h2>
+<table>
+  <thead>
+    <tr><th style="width:40px">#</th><th style="width:150px">功能</th><th style="width:120px">需要什么</th><th>一句话</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>随机密码生成</td><td><span class="tag t-off">纯本地</span></td><td>指定位数与字符集生成密码，并评估强度</td></tr>
+    <tr><td>2</td><td>多线程爬虫</td><td><span class="tag t-net">联网</span></td><td>抓 ssr1.scrape.center 的 100 部电影信息，导出 CSV</td></tr>
+    <tr><td>3</td><td>主机扫描</td><td><span class="tag t-off">本地网络</span></td><td>ping 一个网段，看哪些主机活着</td></tr>
+    <tr><td>4</td><td>端口扫描</td><td><span class="tag t-off">本地网络</span></td><td>TCP 逐端口敲门，判断开放 / 关闭 / 被过滤</td></tr>
+    <tr><td>5</td><td>IP 查询</td><td><span class="tag t-net">联网</span></td><td>IP → 国家 / 省份 / 城市 / 经纬度</td></tr>
+    <tr><td>6</td><td>IP 信息查询</td><td><span class="tag t-net">联网</span></td><td>IP → ASN / 运营商 / 机房 / 网段</td></tr>
+    <tr><td>7</td><td>whois 查询</td><td><span class="tag t-net">联网</span></td><td>域名 → 注册人 / 注册商 / 邮箱 / 到期时间</td></tr>
+    <tr><td>8</td><td>布尔盲注</td><td><span class="tag t-target">靶场 8899</span></td><td>页面只回真/假时，用二分法逐位问出数据库内容</td></tr>
+    <tr><td>9</td><td>数据库脱库</td><td><span class="tag t-target">靶场 8899</span></td><td>盲注拖库：猜行数 → 猜列名 → 逐格拖值</td></tr>
+    <tr><td>10</td><td>后门控制</td><td><span class="tag t-target">本机 9999</span></td><td>socket 长连接演示 C2 通信（受控端 + 控制端）</td></tr>
+    <tr><td>11</td><td>SSH 暴破</td><td><span class="tag t-target">靶场 2222</span></td><td>字典撞 SSH 密码，带节流与封禁识别</td></tr>
+    <tr><td>12</td><td>子域名爆破</td><td><span class="tag t-net">联网</span></td><td>字典 + DNS 解析扒子域名，含泛解析去噪</td></tr>
+    <tr><td>13</td><td>目录/敏感文件扫描</td><td><span class="tag t-target">靶场 8900</span></td><td>爆破 Web 路径，找 .git/.env/备份包</td></tr>
+    <tr><td>14</td><td>渗透报告生成</td><td><span class="tag t-off">纯本地</span></td><td>汇总各功能结果，导出 HTML 报告</td></tr>
+  </tbody>
+</table>
+<p><span class="tag t-target">靶场</span>自带假目标，点按钮就起来 &nbsp;
+   <span class="tag t-net">联网</span>需要访问外部服务 &nbsp;
+   <span class="tag t-off">纯本地</span>不联网也能跑</p>
+</section>
+
+<!-- ============ 详解 A 信息收集 ============ -->
+<section id="fa">
+<h2>信息收集 · 被动（5 / 6 / 7 / 12）</h2>
+
+<div class="fn">
+  <h3><span class="num">7</span> whois 查询 <span class="tag t-net">联网</span></h3>
+  <div class="kv"><b>做什么</b><span>查域名的注册信息：注册商、注册人、注册邮箱、创建/到期时间、域名服务器。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>输入域名（如 <code>example.com</code>，<b>不要</b>带 <code>http://</code> 和路径）</li>
+    <li>点「查询」，结果进表格</li>
+    <li>点某行看下面的完整解析结果</li>
+  </ol>
+  <h4>原理</h4>
+  <p>whois 是互联网最古老的“查户口”协议：客户端连 whois 服务器的 <b>43 端口</b>，发一个域名过去，服务器把文本档案回过来。本项目用<b>纯 socket</b> 实现，没有任何第三方库。</p>
+  <div class="box tip"><p>域名有“注册商”和“注册局”两层记录，工具会自动先问注册商、再顺着线索问注册局。</p></div>
+  <h4>查不到怎么办</h4>
+  <p>查询失败的行会<b>照常进表格并标红</b>，“注册商”列显示「查询失败」，点开下方详情能看到具体原因和服务器原始响应。常见原因：</p>
+  <ul>
+    <li><b>后缀的 whois 库不公开</b>：最典型的是 <code>.edu.cn</code>。中国的商业域名（<code>.cn</code> / <code>.com.cn</code>）归 CNNIC 管，
+        而 <code>.edu.cn</code> 归 <b>CERNET（中国教育和科研计算机网）</b>管理，CERNET 不提供公开 whois 服务。
+        查 <code>jit.edu.cn</code> 时 CNNIC 只会回一句 <code>Out of this registry.</code>（不归我管）——
+        <b>这不是工具坏了，换成任何 whois 客户端都一样</b>。想摸这类域名，改用 DNS 解析（功能 12 / 功能 6 查 IP 归属）。</li>
+    <li><b>域名确实没注册</b>：服务器会明确说 no match / not found。</li>
+    <li><b>服务器限流或网络不可达</b>：whois 服务器对高频查询会限速，稍等重试即可。</li>
+  </ul>
+</div>
+
+<div class="fn">
+  <h3><span class="num">12</span> 子域名爆破 <span class="tag t-net">联网</span></h3>
+  <div class="kv"><b>做什么</b><span>用字典拼子域名（<code>dev.xxx.com</code>、<code>mail.xxx.com</code>…）逐个解析，扒出目标对外开放了哪些子域名。内置 230 条字典。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>输入主域名（如 <code>example.com</code>）</li>
+    <li>可调线程数、超时；也可以加载自己的字典文件</li>
+    <li>点「开始爆破」，看结果表的“状态”列</li>
+  </ol>
+  <h4>原理 · 关键坑：泛解析</h4>
+  <p>很多站点配了 <b>泛解析</b>：<code>随便什么.example.com</code> 都能解析出 IP。不识破的话，<b>整个字典 230 条全部“命中”，全是假货</b>。</p>
+  <p>本工具的识破方法和功能 13 是一个套路：先用一个<b>随机乱码子域名</b>试一次，如果它也解析成功了 → 说明有泛解析 → 后续所有“和它解析到同一 IP”的结果都标记为可疑。</p>
+  <h4>结果里值得看的</h4>
+  <ul>
+    <li><b>悬空 CNAME</b> <span class="tag t-mid">中危</span>：子域名指向了已失效的云服务（如已删除的 GitHub Pages），<b>攻击者可以直接注册占下来</b>，这是真实世界的高频漏洞。</li>
+    <li><b>解析到内网 IP</b> <span class="tag t-mid">中危</span>：说明内网服务被暴露在公网 DNS 里。</li>
+  </ul>
+</div>
+
+<div class="fn">
+  <h3><span class="num">5</span> IP 查询（地理位置） <span class="tag t-net">联网</span></h3>
+  <div class="kv"><b>做什么</b><span>查 IP 属于哪个国家、省份、城市，以及经纬度、时区、ISP。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>输入 IP（也可以一次输入多个，一行一个）</li>
+    <li>点「查询」</li>
+  </ol>
+  <h4>原理与限制</h4>
+  <p>数据来自免费接口 <code>ip-api.com</code>，用 <code>lang=zh-CN</code> 拿中文结果。</p>
+  <div class="box note"><p><b>限流：</b>免费版限制 <b>45 次 / 分钟</b>，超了会失败。批量查请分批，或者隔一分钟再查。</p></div>
+</div>
+
+<div class="fn">
+  <h3><span class="num">6</span> IP 信息查询（网络归属） <span class="tag t-net">联网</span></h3>
+  <div class="kv"><b>做什么</b><span>查 IP 的“户口本”：<b>ASN</b>（自治系统号）、运营商、机房、网段。</span></div>
+  <h4>和 5 的区别</h4>
+  <p>5 回答“这台机器在<b>地球</b>的哪个位置”，6 回答“这个 IP 在<b>网络</b>上归谁管”。比如查到某个 IP 属于阿里云的某个 ASN，就知道它大概率是一台云服务器而不是家庭宽带——这对判断目标性质很有用。</p>
+</div>
+</section>
+
+<!-- ============ 详解 B 扫描 ============ -->
+<section id="fb">
+<h2>扫描 · 主动（3 / 4 / 13）</h2>
+
+<div class="box warn">
+  <p>这一组会<b>主动向目标发包</b>。请只扫你自己的设备或实验网段。扫描他人网络在多数司法辖区属于违法行为。</p>
+</div>
+
+<div class="fn">
+  <h3><span class="num">3</span> 主机扫描</h3>
+  <div class="kv"><b>做什么</b><span>扫一个网段（如 <code>192.168.1.0/24</code>），看哪些主机在线。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>输入网段（CIDR 格式，如 <code>192.168.1.0/24</code>）</li>
+    <li>设线程数、超时，点「开始扫描」</li>
+  </ol>
+  <h4>原理 · 两个实战坑</h4>
+  <ul>
+    <li><b>Windows 上不能用 Python 原始 socket 发 ICMP</b>（需要管理员权限）。本工具改为调用系统 <code>ping</code> 命令，并用 <code>CREATE_NO_WINDOW</code> 隐藏黑框。</li>
+    <li><b>判活必须双条件</b>：<code>返回码 == 0</code> <b>且</b> 输出里能正则到 <code>TTL</code>。只用返回码会误报——虚拟网卡、临时地址会让 ping 返回 0 但其实没人应答。实测误报率高达 <b>7/8</b>。</li>
+  </ul>
+</div>
+
+<div class="fn">
+  <h3><span class="num">4</span> 端口扫描</h3>
+  <div class="kv"><b>做什么</b><span>对一台主机的端口逐个 TCP 连接尝试，判断每个端口的状态。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>输入目标 IP 或域名</li>
+    <li>填端口范围（如 <code>1-1024</code>）或指定端口列表</li>
+    <li>设线程数、超时，点「开始扫描」</li>
+  </ol>
+  <h4>三种状态的含义</h4>
+  <table>
+    <thead><tr><th style="width:100px">状态</th><th>意味着</th></tr></thead>
+    <tbody>
+      <tr><td><b>开放</b></td><td>三次握手成功 —— 有程序在监听，这是攻击面</td></tr>
+      <tr><td><b>关闭</b></td><td>收到了 RST —— 主机在线但没程序听这个端口</td></tr>
+      <tr><td><b>被过滤</b></td><td>超时没回应 —— 多半被防火墙丢了包，不代表没开</td></tr>
+    </tbody>
+  </table>
+  <div class="box note">
+    <p><b>顺带提一句你本机的情况：</b>之前扫过你自己的机器，<b>MySQL 3306 在监听、445 也对公网开放</b>。445 是勒索软件（如 WannaCry）的传播通道，3306 是数据库。建议：不用的服务关掉，或在防火墙里限制只对内网开放。这是本工具箱能给你的<b>真实价值</b>——用它检查自己。</p>
+  </div>
+</div>
+<div class="fn">
+  <h3><span class="num">13</span> 目录 / 敏感文件扫描 <span class="tag t-target">靶场 8900</span></h3>
+  <div class="kv"><b>做什么</b><span>用路径字典爆破网站，把 <code>.git</code>、<code>.env</code>、数据库备份这些“忘了删”的文件找出来。内置 192 条字典。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>点「启动靶场」（<code>http://127.0.0.1:8900</code>）</li>
+    <li>点「开始扫描」→ 得到 <b>24 条</b>命中（8 高危）</li>
+    <li>选中 <code>/.env</code> 那一行，下面详情区会<b>直接显示明文数据库密码</b></li>
+    <li><b>勾选「跳过软 404 检测」再扫一次</b> → 192 条，其中 168 条是假货</li>
+  </ol>
+  <h4>状态码的含义</h4>
+  <table>
+    <thead><tr><th style="width:80px">状态码</th><th>意味着</th></tr></thead>
+    <tbody>
+      <tr><td><b>200</b></td><td>存在且可访问 —— 有内容可读</td></tr>
+      <tr><td><b>301/302</b></td><td>重定向 —— 通常是目录（会跳到带斜杠的地址）</td></tr>
+      <tr><td><b>403</b></td><td><b>存在但禁止访问</b> —— 好消息！说明这里有东西，只是不让看，常能绕过</td></tr>
+      <tr><td><b>404</b></td><td>不存在</td></tr>
+    </tbody>
+  </table>
+  <h4>核心：软 404（最重要的教学点）</h4>
+  <p>很多网站为了体验，不存在的路径<b>也返回 200</b>，只是给你一张“页面没找到”的页。于是所有不存在的路径都“命中”了。</p>
+  <p>识破方法——和功能 12 的泛解析检测<b>是同一招</b>：先拿一个<b>随机乱码路径</b>试一次，量出“不存在长什么样”。本靶场里它就是 <b>534 字节</b>。</p>
+  <table>
+    <thead><tr><th>模式</th><th>命中数</th><th>假货</th></tr></thead>
+    <tbody>
+      <tr><td>开启软 404 检测</td><td>24</td><td>0</td></tr>
+      <tr><td>跳过检测</td><td>192</td><td><b>168（误报率 87.5%）</b></td></tr>
+    </tbody>
+  </table>
+  <div class="box note">
+    <p><b>开发时踩过的坑（值得记住）：</b>第一版只比长度，结果把 <code>/about.html</code>(524B)、<code>/news.html</code>(504B)、<code>/contact.html</code>(519B) 当成软 404 误杀了——它们和 534B 只差不到 32 字节。<b>改成“长度粗筛 + 内容比对”双条件</b>后才拿回来。凡是“相似度判据”，都不能只看单一指标。</p>
+  </div>
+  <h4>风险分级</h4>
+  <p><span class="tag t-hi">高危</span> <code>.git/config</code>、<code>.env</code>、<code>backup.sql</code>、<code>www.zip</code>（源码和凭据泄露）&nbsp;
+     <span class="tag t-mid">中危</span> 后台目录、403 路径、<code>phpinfo.php</code>&nbsp;
+     <span class="tag t-low">低危</span> 普通页面</p>
+</div>
+</section>
+
+<!-- ============ 详解 C 爬虫 ============ -->
+<section id="fc">
+<h2>爬虫（2）</h2>
+
+<div class="fn">
+  <h3><span class="num">2</span> 多线程爬虫 <span class="tag t-net">联网</span></h3>
+  <div class="kv"><b>做什么</b><span>抓取公开练习站 <code>ssr1.scrape.center</code> 的电影数据：海报、名称、评分、分类、国家、时长、上映时间。共 10 页 100 部。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>设页数（最多 10）和线程数</li>
+    <li>点「开始爬取」，进度条走完自动导出 CSV</li>
+  </ol>
+  <h4>原理</h4>
+  <p>单线程爬 10 页要一页一页等网络；8 线程可以并发请求，速度提升接近 8 倍——因为爬虫的瓶颈是<b>等网络响应</b>（IO 密集），不是算。</p>
+  <h4>注意</h4>
+  <ul>
+    <li>CSV 用 <code>utf-8-sig</code> 编码导出，<b>Excel 直接双击打开不会乱码</b>。</li>
+    <li>只爬这个官方练习站。换目标前先看对方的 <code>robots.txt</code> 和服务条款。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============ 详解 D 攻击利用 ============ -->
+<section id="fd">
+<h2>攻击 · 利用（8 / 9 / 10 / 11）</h2>
+<div class="box warn"><p>这一组全是攻击演示，<b>必须</b>配合自带靶场使用。靶场只监听 <code>127.0.0.1</code>，外部机器连不进来。</p></div>
+
+<div class="fn">
+  <h3><span class="num">8</span> 布尔盲注 <span class="tag t-target">靶场 8899</span></h3>
+  <div class="kv"><b>做什么</b><span>页面只有“查到了 / 没查到”两种回显时，用二分法一位一位把数据库内容“问”出来。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>点「启动靶场」（起来后地址是 <code>http://127.0.0.1:8899/search</code>）</li>
+    <li>URL 和参数已预填好，直接点「开始猜解」</li>
+    <li>看下方日志：它在问“密码第 1 位的 ASCII &gt; 64 吗？→ 是 → &gt; 96 吗？…”</li>
+  </ol>
+  <h4>原理</h4>
+  <p>盲注的本质是<b>把数据库当成一个只能回答“是/否”的黑箱</b>。每次问一个问题，页面回“有”或“没有”，就像猜数字游戏：</p>
+  <pre><code>猜一个 0-127 之间的字符，线性猜平均要 64 次
+二分法每次砍掉一半，只要 7 次  →  快 9 倍</code></pre>
+  <p>本工具对<b>长度</b>和<b>每一位字符</b>都用二分法，所以一个 6 位密码大约只需几十次请求。</p>
+  <div class="box tip"><p><b>防御对照：</b>靶场源码里提供了“漏洞版”和“参数化查询版”两段代码对比——后者用占位符传参，SQL 结构不会被输入改变，注入天然失效。</p></div>
+</div>
+
+<div class="fn">
+  <h3><span class="num">9</span> 数据库脱库 <span class="tag t-target">靶场 8899</span></h3>
+  <div class="kv"><b>做什么</b><span>把整张表拖下来：先猜行数，再猜列名，然后一格一格把值拖出来。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>先启动功能 8 的靶场（两者共用 8899）</li>
+    <li>填表名、点「开始拖库」，表格会一格一格长出来</li>
+  </ol>
+  <h4>原理 · 最震撼的一组对比数字</h4>
+  <table>
+    <thead><tr><th>方式</th><th>请求次数</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>盲注（页面无回显）</td><td><b>1137 次</b></td><td>只能一次问一位</td></tr>
+      <tr><td>UNION 注入（有回显）</td><td><b>3 次</b></td><td>一次把整表拼进页面</td></tr>
+    </tbody>
+  </table>
+  <p>同样的结果，差 <b>379 倍</b>。这就是为什么“页面不要直接打印数据库内容”如此重要——<b>少一次回显，攻击者成本翻几百倍</b>。</p>
+</div>
+
+<div class="fn">
+  <h3><span class="num">11</span> SSH 暴破 <span class="tag t-target">靶场 2222</span></h3>
+  <div class="kv"><b>做什么</b><span>用密码字典撞 SSH 登录。内置 125 条高频弱密码。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>点「启动靶场」（本机 2222 端口，<b>不需要</b>你装 OpenSSH、不需要建账号）</li>
+    <li>填用户名（可多个）、选字典，点「开始暴破」</li>
+  </ol>
+  <h4>靶场内置账号（故意用弱密码）</h4>
+  <table>
+    <thead><tr><th>用户名</th><th>密码</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td><code>admin</code></td><td><code>123456</code></td><td>真实泄露密码库常年第一</td></tr>
+      <tr><td><code>root</code></td><td><code>toor</code></td><td>root 倒过来</td></tr>
+      <tr><td><code>test</code></td><td><code>test123</code></td><td>测试账号忘了删</td></tr>
+      <tr><td><code>testuser</code></td><td><code>Passw0rd</code></td><td>“看起来很强”其实在字典里</td></tr>
+      <tr><td><code>git</code></td><td><code>git</code></td><td>用户名和密码一样</td></tr>
+    </tbody>
+  </table>
+  <h4>原理 · 三个要点</h4>
+  <ul>
+    <li><b>靶场只做认证，不给 shell</b>：即使密码撞对了也拿不到命令行（<code>check_channel_request</code> 一律拒绝）。安全边界明确。</li>
+    <li><b>节流</b>：全局限速，避免把目标打挂，也避免触发对方的封禁。</li>
+    <li><b>封禁识别</b>：靶场连续失败若干次会封 IP。工具能识别出“被封了”而不是“密码错了”，<b>并主动停手</b>——这是真实渗透里非常重要的行为（继续撞只会把自己彻底锁在外面）。</li>
+  </ul>
+  <div class="box tip"><p>实测：<b>错误密码 0.21 秒</b> vs <b>正确密码 0.01 秒</b>。这个时间差本身也是一条泄露信息的侧信道。</p></div>
+</div>
+
+<div class="fn">
+  <h3><span class="num">10</span> 后门控制 <span class="tag t-target">本机 9999</span></h3>
+  <div class="kv"><b>做什么</b><span>演示 C2（命令与控制）通信：一个“受控端”监听，一个“控制端”连上去发命令。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li>在同一页面上先启动受控端（监听 127.0.0.1:9999）</li>
+    <li>再启动控制端连接，就可以发命令 / 列目录 / 传文件</li>
+  </ol>
+  <h4>原理 · 两个必须知道的技术点</h4>
+  <ul>
+    <li><b>TCP 粘包</b>：TCP 是字节流，不保留“消息边界”。你发两次 <code>hello</code>，对方可能一次收到 <code>hellohello</code>。解决办法是自己定义协议：<b>4 字节大端长度 + JSON 正文</b>，收的时候先读长度再读那么多字节。</li>
+    <li><b>路径穿越</b>：如果直接拼接用户给的路径，<code>../../Windows/System32</code> 就能读到任意文件。本工具用 <code>resolve()</code> 把路径解析成绝对路径后，检查它是否还在沙箱目录内。</li>
+  </ul>
+  <div class="box warn">
+    <p><b>四条硬约束（不可放宽，代码注释里也写了）：</b></p>
+    <p>① 受控端<b>只绑 127.0.0.1</b>，外部连不进来 &nbsp; ② 文件操作限制在临时沙箱目录 &nbsp; ③ 代码头有《刑法》285 条风险提示、UI 底部有红色警示 &nbsp; ④ <b>绝不做隐藏</b>（无端口复用、无进程注入、无无文件落地）——故意留痕，方便教学观察。</p>
+  </div>
+</div>
+</section>
+
+<!-- ============ 详解 E 工具与收尾 ============ -->
+<section id="fe">
+<h2>工具（1） · 报告交付（14）</h2>
+
+<div class="fn">
+  <h3><span class="num">1</span> 随机密码生成 <span class="tag t-off">纯本地</span></h3>
+  <div class="kv"><b>做什么</b><span>指定位数和字符集（大小写/数字/符号）生成随机密码，并评估强度。</span></div>
+  <h4>原理</h4>
+  <p>密码强度取决于<b>熵</b>：字符集大小<sup>位数</sup>。8 位纯数字只有 1 亿种（秒破），12 位含符号则有 10<sup>23</sup> 种。工具会按这个算，并给出“能扛多久”的直观评价。</p>
+  <div class="box tip"><p><b>和功能 11 的关系：</b>这里教你造强密码，功能 11 演示弱密码怎么被撞开。两个功能放在一起，才构成完整的“口令安全”故事。</p></div>
+</div>
+
+<div class="fn">
+  <h3><span class="num">14</span> 渗透报告生成 <span class="tag t-off">纯本地</span></h3>
+  <div class="kv"><b>做什么</b><span>把各功能扫到的结果汇总成一份 HTML 渗透测试报告——这是真实渗透项目的最终交付物。</span></div>
+  <h4>怎么用</h4>
+  <ol class="steps">
+    <li><b>先去各功能页跑一遍</b>（报告只收集你打开过的页面）</li>
+    <li>回到功能 14，点「刷新」，会列出已登记的功能和数据条数</li>
+    <li>勾选要包含的功能，点「生成报告」</li>
+    <li>报告自动在浏览器打开，同时存成 HTML 文件</li>
+  </ol>
+  <h4>报告的四块内容</h4>
+  <ol>
+    <li><b>概览卡片</b>：开放端口数 / 存活主机数 / 子域名数 / 敏感路径数 / 高危项数</li>
+    <li><b>风险汇总表</b>：所有发现按高 / 中 / 低排序，一眼看到最该修的地方</li>
+    <li><b>分节明细表</b>：每个功能一节</li>
+    <li><b>合规免责声明</b></li>
+  </ol>
+  <h4>风险判定规则（简单规则表，可自己改）</h4>
+  <table>
+    <thead><tr><th style="width:80px">等级</th><th>触发条件</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag t-hi">高危</span></td><td>开放 445 / 3389 / 3306 / 6379 / 27017；发现 .git / .env / 备份文件</td></tr>
+      <tr><td><span class="tag t-mid">中危</span></td><td>悬空 CNAME；DNS 解析出内网 IP；403 存在但禁访的路径；开放 22 等管理端口</td></tr>
+      <tr><td><span class="tag t-low">低危</span></td><td>普通开放端口、存活子域名（信息收集类）</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip">
+    <p><b>它是怎么拿到别的页面数据的？</b>每个功能页只要声明一个 <code>REPORT_SECTION</code> 属性和一个 <code>report_rows()</code> 方法，主窗口创建页面时就会<b>自动登记</b>，功能页本身一行注册代码都不用写。报告页遍历注册表取数据——各功能之间零耦合。</p>
+  </div>
+</div>
+</section>
+
+<!-- ============ 4 靶场 ============ -->
+<section id="target">
+<h2>4. 三个自带靶场</h2>
+<p>靶场是<b>故意写得不安全的假目标</b>，全部只监听 <code>127.0.0.1</code>，外部连不进来。</p>
+<table>
+  <thead><tr><th style="width:70px">端口</th><th style="width:130px">给谁用</th><th>里面有什么</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>8899</b></td><td>功能 8 / 9</td>
+      <td>SQLite 注入靶场。故意用字符串拼接 SQL；提供“漏洞版 vs 参数化版”源码对比</td>
+    </tr>
+    <tr>
+      <td><b>8900</b></td><td>功能 13</td>
+      <td>Web 靶场。埋了 <code>.env</code>（含明文数据库密码）、<code>.git/config</code>、<code>backup/db.sql</code>、可解压的 <code>www.zip</code>、403 后台、301 目录，<b>外加一个软 404 陷阱</b></td>
+    </tr>
+    <tr>
+      <td><b>2222</b></td><td>功能 11</td>
+      <td>SSH 靶场（paramiko 实现）。只做密码认证，<b>撞对了也不给 shell</b>；带失败延迟和封禁逻辑</td>
+    </tr>
+  </tbody>
+</table>
+<div class="box ok">
+  <p><b>8899 和 8900 端口错开了，可以同时开着</b>，功能 8、9、13 可以并行玩。</p>
+</div>
+<h3>怎么开 / 怎么关</h3>
+<ul>
+  <li><b>开</b>：在对应功能页点「启动靶场」按钮，状态会显示“已启动 + 地址”。</li>
+  <li><b>关</b>：直接关掉整个工具箱窗口就行，靶场是守护线程，跟着进程退出。</li>
+  <li><b>命令行单独开</b>：<code>python -m toolbox.target_web</code>（8900）、<code>python -m toolbox.target_sqli</code>（8899）。</li>
+</ul>
+</section>
+
+<!-- ============ 5 合法边界 ============ -->
+<section id="legal">
+<h2>5. 合法边界（必读）</h2>
+<div class="box warn">
+  <p><b>《中华人民共和国刑法》第 285 条</b>：未经授权侵入计算机信息系统，处三年以下有期徒刑或拘役；情节特别严重的，处三年以上七年以下有期徒刑。</p>
+</div>
+<h3>什么能做 / 什么不能做</h3>
+<table>
+  <thead><tr><th style="width:180px">场景</th><th style="width:110px">能做吗</th><th>条件</th></tr></thead>
+  <tbody>
+    <tr><td>本机 3 个靶场</td><td><span class="tag t-low">可以</span></td><td>无限制，就是给你练的</td></tr>
+    <tr><td>自己家的路由器 / 电脑</td><td><span class="tag t-low">可以</span></td><td>你拥有它</td></tr>
+    <tr><td>自己的虚拟机</td><td><span class="tag t-low">可以</span></td><td>扫描、暴破的标准做法</td></tr>
+    <tr><td>ssr1.scrape.center</td><td><span class="tag t-low">可以</span></td><td>官方公开的爬虫练习站</td></tr>
+    <tr><td>任意公网 IP 段扫描</td><td><span class="tag t-hi">不可以</span></td><td>未经授权即违法</td></tr>
+    <tr><td>别人的网站做注入 / 暴破</td><td><span class="tag t-hi">不可以</span></td><td>同上，且不因“只是试试”而免责</td></tr>
+    <tr><td>把后门程序发给别人</td><td><span class="tag t-hi">不可以</span></td><td>功能 10 只绑本机，就是为了杜绝这个</td></tr>
+  </tbody>
+</table>
+<div class="box tip">
+  <p><b>一条简单的判断标准：</b>如果目标不是你的、你也没有<b>书面</b>授权，就<b>不要碰</b>。真想练手，装个虚拟机（VirtualBox + 一个旧版 Linux），那里面随你怎么打。</p>
+</div>
+</section>
+
+<!-- ============ 6 常见问题 ============ -->
+<section id="faq">
+<h2>6. 常见问题排查</h2>
+
+<h4>启动报 <code>No module named 'tkinter'</code></h4>
+<p>用错了 Python。请用 <b>Python312</b>：</p>
+<pre><code>C:\Users\LEGION\AppData\Local\Programs\Python\Python312\python.exe run.py</code></pre>
+<p>这台机器上的另一个 Python（3.13）没有 tkinter。<b>判断方法</b>：跑
+<code>python -c "import sys,tkinter; print(sys.executable, tkinter.TkVersion)"</code>，
+能打印出版本号、且不报错的那个才能用来启动本工具箱（打包 exe 同理）。</p>
+
+<h4>装了包但运行时说找不到</h4>
+<p>裸敲 <code>pip install</code> 可能装到了另一个 Python。始终用 <code>python -m pip install &lt;包名&gt;</code>，且这个 <code>python</code> 就是你用来跑程序的那个。</p>
+
+<h4>报告里没有某个功能的数据</h4>
+<p>页面是懒加载的：<b>没打开过的功能页不会被登记</b>。去那个功能页跑一次扫描，再回功能 14 点「刷新」。</p>
+
+<h4>IP 查询突然全失败</h4>
+<p><code>ip-api.com</code> 免费版限制 45 次/分钟。等一分钟再试，或减少单次批量数量。</p>
+
+<h4>连本地靶场超时 / 连不上</h4>
+<p>环境里设了 HTTP 代理，会把 <code>127.0.0.1</code> 的请求也发去代理。代码里已用 <code>session.trust_env = False</code> 绕开；如果你自己改代码，记得保留这一行。</p>
+
+<h4>扫描很慢</h4>
+<p>加大线程数、调小超时。但注意：线程太高可能触发目标（或你自己的防火墙）的限流。</p>
+
+<h4>点了停止没反应</h4>
+<p>停止要等当前这一批请求返回（比如正在等的那个超时）。把超时调小，停止就更灵敏。</p>
+
+<h4>想扫自己的机器，该注意什么</h4>
+<p>之前扫出你本机 <b>3306（MySQL）在监听、445 对公网开放</b>。445 是勒索软件传播通道，3306 是数据库。建议关掉不用的服务，或用防火墙限制只对内网开放。</p>
+</section>
+
+<!-- ============ 7 目录结构 ============ -->
+<section id="struct">
+<h2>7. 目录结构 / 怎么加新功能</h2>
+<pre><code>E:\02appfile\workbuddy\2026-09-08-10-52-57\
+├── run.py                  ← 入口：python run.py
+├── 使用手册.html            ← 本文件
+├── toolbox/                ← 主项目（包）
+│   ├── main.py             ← 主窗口：左菜单 + 右内容区（页面缓存）
+│   ├── pages.py            ← 14 个功能页面
+│   ├── core_password.py    ← 功能 1  密码生成
+│   ├── core_crawler.py     ← 功能 2  爬虫
+│   ├── core_scan.py        ← 功能 3+4 主机扫描 + 端口扫描
+│   ├── core_ip.py          ← 功能 5+6 IP 地理定位 + ASN 归属
+│   ├── core_whois.py       ← 功能 7  whois（纯 socket 43 端口）
+│   ├── core_blindsqli.py   ← 功能 8  布尔盲注（二分法）
+│   ├── core_dump.py        ← 功能 9  盲注拖库
+│   ├── core_backdoor.py    ← 功能 10 后门（长度前缀协议 + 沙箱）
+│   ├── core_ssh.py         ← 功能 11 SSH 暴破（节流 + 封禁识别）
+│   ├── core_subdomain.py   ← 功能 12 子域名爆破（泛解析检测）
+│   ├── core_dirscan.py     ← 功能 13 目录扫描（软 404 检测）
+│   ├── core_report.py      ← 功能 14 报告（注册表 + HTML 渲染）
+│   ├── target_sqli.py      ← 靶场 8899（注入）
+│   ├── target_web.py       ← 靶场 8900（目录扫描）
+│   └── target_ssh.py       ← 靶场 2222（SSH）
+└── demos/                  ← 教学 demo（独立脚本）
+    ├── crawler_demo.py
+    ├── password_tool.py
+    ├── sql_injection_demo.py
+    ├── ssh_brute_demo.py
+    └── report_sample.html  ← 报告样例</code></pre>
+
+<h3>加一个新功能只要三步</h3>
+<ol class="steps">
+  <li><b>写算法层</b> <code>toolbox/core_xxx.py</code>：纯逻辑，不 import tkinter，回调统一用 <code>progress_cb(done, total)</code> / <code>result_cb(row)</code> / <code>stop_event</code>。</li>
+  <li><b>写页面</b> <code>pages.py</code> 里加 <code>XxxPage</code>：继承 <code>_TreeTooltipMixin</code> + <code>_DetailSelectMixin</code>，耗时任务放后台线程 + 队列 + <code>after</code> 轮询。</li>
+  <li><b>注册</b> <code>main.py</code> 的 <code>IMPLEMENTED</code> 加一行，菜单里加一项。</li>
+</ol>
+<div class="box warn">
+  <p><b>两条铁律：</b></p>
+  <p>① <b>后台线程绝对不能碰 tkinter</b>——控件不能操作，<code>StringVar.get()</code> 也不能调（会抛 <code>RuntimeError: main thread is not in main loop</code>）。要的值在<b>启动线程前</b>取出来传进闭包。</p>
+  <p>② <b>文件名不能和标准库/第三方库重名</b>（<code>socket.py</code>、<code>threading.py</code>、<code>requests.py</code>、<code>random.py</code>、<code>string.py</code>…）。会被 shadow 掉，报错极难排查。统一加 <code>core_</code> 前缀。</p>
+</div>
+</section>
+
+<section id="build">
+<h2>8. 打包成 exe（脱离 Python 运行）</h2>
+<p>想把工具箱拷到别的电脑上、或者演示时不希望对方装 Python，可以打包成一个 <b>独立的 exe</b>：双击就跑，不需要 Python 环境。</p>
+
+<h3>怎么打</h3>
+<p>项目里已经写好了打包脚本 <code>build_exe.py</code>，在项目根目录执行：</p>
+<pre><code>python build_exe.py             ← 单文件版（默认，推荐）
+python build_exe.py onedir       ← 文件夹版（启动略快，但 exe 不能单独拷走）
+python build_exe.py debug        ← 带控制台版（启动报错能看见，排查用）</code></pre>
+<p>第一次打包约 1 分钟，产物在 <code>dist\SecurityToolbox.exe</code>（约 <b>22 MB</b>，启动约 2 秒）。
+改了代码之后<b>重新跑一次这个脚本</b>即可覆盖旧产物。</p>
+
+<h3>两种模式怎么选</h3>
+<table>
+  <tr><th></th><th>单文件版（onefile，默认）</th><th>文件夹版（onedir）</th></tr>
+  <tr><td>产物</td><td>一个 exe</td><td>一个文件夹（里面 exe + 一堆依赖）</td></tr>
+  <tr><td>拷给别人</td><td>只发这一个文件</td><td>整个文件夹压缩后发</td></tr>
+  <tr><td>启动速度</td><td>约 2 秒（每次要先解压到临时目录）</td><td>稍快（不用解压）</td></tr>
+  <tr><td>适合</td><td><b>演示 / 交付</b></td><td>自己本机长期用</td></tr>
+</table>
+
+<h3>脚本里为什么要写一堆 --hidden-import</h3>
+<p>PyInstaller 是靠<b>顺着 import 语句静态分析</b>找依赖的，下面这几种情况它看不见，就会漏打包、运行时报
+<code>ModuleNotFoundError</code>：</p>
+<ul>
+  <li><b>dnspython（功能 12 子域名）</b>：在 <code>core_subdomain.py</code> 里是<b>函数内 import</b> 还包了
+      <code>try/except</code>——静态分析最容易漏。而且 <code>dns</code> 的 <code>rdtypes</code> 是<b>按需懒加载</b>的，
+      所以脚本里用 <code>--collect-submodules dns</code> 把整个子模块树收进来。</li>
+  <li><b>paramiko / requests</b>：虽然是顶层 import，但内部大量动态导入，显式声明一遍更稳。</li>
+</ul>
+<div class="box tip">
+  <p><b>判断依赖有没有漏的办法：</b>不要只看 <code>_internal</code> 目录——纯 Python 包会被打进 PYZ 归档，
+  在目录里是看不到的。真正可靠的办法是打一个带 <code>--console</code> 的自检 exe，让它把所有模块
+  <code>import</code> 一遍并逐个打印结果（项目打包时就是用这个方法验证的：14 个页面全部实例化通过、靶场+扫描全链路跑通）。</p>
+</div>
+
+<h3>已知注意事项</h3>
+<ul>
+  <li><b>杀毒软件可能误报</b>：PyInstaller 打包的 exe 是常见误报对象（因为它是"自解压程序"）。
+      如果 Windows Defender 拦截，加白名单即可；<b>不要</b>因为误报就去关整个杀软。</li>
+  <li><b>改代码后必须重新打包</b>：exe 里的代码是打包那一刻的快照，改源码不会影响已生成的 exe。</li>
+  <li><b>默认没有控制台窗口</b>（<code>--windowed</code>），这是 GUI 程序该有的样子；需要看报错时用 <code>debug</code> 模式。</li>
+  <li><b>打包不会改变任何功能行为</b>：靶场还是只监听 127.0.0.1，后门沙箱约束照旧。合法边界见第 5 章。</li>
+</ul>
+</section>
+
+<footer>Python 综合安全工具箱 · 使用手册 · 全部功能仅供授权测试与安全学习使用</footer>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>渗透测试报告 · 样例</title>
+<style>
+body{font-family:"Microsoft YaHei","Segoe UI",sans-serif;max-width:1080px;
+margin:0 auto;padding:34px 26px;color:#222;line-height:1.7;background:#fff}
+h1{font-size:24px;margin:0 0 6px;font-weight:600}
+h2{font-size:17px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid #ddd;font-weight:600}
+h3{font-size:14px;margin:20px 0 6px;color:#444;font-weight:600}
+.meta{color:#888;font-size:13px;margin-bottom:18px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 6px}
+.card{flex:1;min-width:112px;border:1px solid #e3e3df;border-radius:10px;
+padding:14px 16px;background:#fafaf8}
+.card .num{font-size:26px;font-weight:600;line-height:1.2}
+.card .lbl{font-size:12px;color:#777;margin-top:2px}
+.c-high .num{color:#A32D2D}
+.c-mid .num{color:#BA7517}
+.c-low .num{color:#185FA5}
+.c-info .num{color:#5F5E5A}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 6px}
+th,td{border:1px solid #e3e3df;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f3f3f1;font-weight:600}
+tr:nth-child(even) td{background:#fafaf8}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;color:#fff;white-space:nowrap}
+.t-high{background:#A32D2D}
+.t-mid{background:#BA7517}
+.t-low{background:#378ADD}
+.t-info{background:#888780}
+.empty{color:#888;font-size:13px;padding:6px 0}
+.note{background:#F1EFE8;border-left:3px solid #888780;padding:10px 14px;font-size:13px;margin:12px 0}
+.warn{background:#FCEBEB;border-left:3px solid #A32D2D;padding:12px 16px;font-size:13px;margin-top:26px}
+code{background:#f2f2f0;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace}
+</style>
+</head>
+<body>
+<h1>渗透测试报告 · 样例</h1>
+<div class="meta">生成时间：2026-09-16 12:02:49 · 目标：本地靶场 127.0.0.1 · 涉及功能：6 项</div>
+<div class="meta">本次涉及的目标：127.0.0.1、127.0.0.1:2222、192.168.1.1、192.168.1.20、192.168.1.31、example.com、http://127.0.0.1:8900</div>
+<h2>一、概览</h2>
+<div class="cards">
+<div class="card c-high"><div class="num">11</div><div class="lbl">高危</div></div>
+<div class="card c-mid"><div class="num">7</div><div class="lbl">中危</div></div>
+<div class="card c-low"><div class="num">1</div><div class="lbl">低危</div></div>
+<div class="card c-info"><div class="num">4</div><div class="lbl">信息</div></div>
+<div class="card"><div class="num">23</div><div class="lbl">发现总数</div></div>
+</div>
+<div class="note">这是一份「样例报告」，用来演示报告的版式和字段。真实报告里的每一条都来自你在左侧各功能中实际跑出来的扫描结果。</div>
+<h2>二、风险汇总</h2>
+<table><thead><tr><th>来源</th><th>目标</th><th>发现</th><th>等级</th><th>说明</th></tr></thead><tbody><tr><td>端口扫描</td><td>127.0.0.1</td><td>3306 / MySQL</td><td><span class="tag t-high">高危</span></td><td>MySQL：数据库不该直接暴露在网里</td></tr><tr><td>端口扫描</td><td>127.0.0.1</td><td>445 / SMB</td><td><span class="tag t-high">高危</span></td><td>SMB：永恒之蓝一类漏洞的历史重灾区</td></tr><tr><td>端口扫描</td><td>127.0.0.1</td><td>6379 / Redis</td><td><span class="tag t-high">高危</span></td><td>Redis：未授权可写入公钥直接拿到 shell</td></tr><tr><td>SSH 暴破</td><td>127.0.0.1:2222</td><td>admin / 123456</td><td><span class="tag t-high">高危</span></td><td>弱口令可直接登录 SSH，攻击者能完整接管这台机器</td></tr><tr><td>SSH 暴破</td><td>127.0.0.1:2222</td><td>root / root</td><td><span class="tag t-high">高危</span></td><td>弱口令可直接登录 SSH，攻击者能完整接管这台机器</td></tr><tr><td>主机扫描</td><td>192.168.1.20</td><td>存活主机 dev-pc</td><td><span class="tag t-high">高危</span></td><td>存活主机，且开放高危端口 445（SMB）、3389（远程桌面）</td></tr><tr><td>子域名爆破</td><td>example.com</td><td>shop.example.com</td><td><span class="tag t-high">高危</span></td><td>悬空 CNAME：可被抢注接管（子域名劫持）</td></tr><tr><td>目录/敏感文件扫描</td><td>http://127.0.0.1:8900</td><td>/.env</td><td><span class="tag t-high">高危</span></td><td>环境变量文件：数据库口令 / 云密钥明文</td></tr><tr><td>目录/敏感文件扫描</td><td>http://127.0.0.1:8900</td><td>/.git/config</td><td><span class="tag t-high">高危</span></td><td>Git 仓库泄露：能还原整套源码与提交历史</td></tr><tr><td>目录/敏感文件扫描</td><td>http://127.0.0.1:8900</td><td>/backup/db.sql</td><td><span class="tag t-high">高危</span></td><td>数据库备份：整表数据都在里面</td></tr><tr><td>目录/敏感文件扫描</td><td>http://127.0.0.1:8900</td><td>/config.php.bak</td><td><span class="tag t-high">高危</span></td><td>编辑器备份文件：常含配置原文</td></tr><tr><td>端口扫描</td><td>127.0.0.1</td><td>22 / SSH</td><td><span class="tag t-mid">中危</span></td><td>SSH：端口本身正常，但弱口令会被爆破（见功能 11）</td></tr><tr><td>端口扫描</td><td>127.0.0.1</td><td>8080 / HTTP</td><td><span class="tag t-mid">中危</span></td><td>常见管理 / 代理端口，建议确认是否需要对外</td></tr><tr><td>子域名爆破</td><td>example.com</td><td>dev.example.com</td><td><span class="tag t-mid">中危</span></td><td>研发 / 测试类子域名，通常防护较弱</td></tr><tr><td>子域名爆破</td><td>example.com</td><td>oa.example.com</td><td><span class="tag t-mid">中危</span></td><td>解析到内网地址 10.0.0.8：DNS 把内网结构暴露了出去</td></tr><tr><td>目录/敏感文件扫描</td><td>http://127.0.0.1:8900</td><td>/admin/</td><td><span class="tag t-mid">中危</span></td><td>后台入口：暴力破解的靶心</td></tr><tr><td>目录/敏感文件扫描</td><td>http://127.0.0.1:8900</td><td>/phpinfo.php</td><td><span class="tag t-mid">中危</span></td><td>PHP 配置页：泄露版本与真实磁盘路径</td></tr><tr><td>目录/敏感文件扫描</td><td>http://127.0.0.1:8900</td><td>/robots.txt</td><td><span class="tag t-mid">中危</span></td><td>robots.txt：等于把后台路径主动画成地图交出来</td></tr></tbody></table>
+<h2>三、分节明细</h2>
+<h3>端口扫描（6 条）</h3>
+<table><thead><tr><th>目标</th><th>发现</th><th>等级</th><th>说明</th></tr></thead><tbody><tr><td>127.0.0.1</td><td>3306 / MySQL</td><td><span class="tag t-high">高危</span></td><td>MySQL：数据库不该直接暴露在网里</td></tr><tr><td>127.0.0.1</td><td>445 / SMB</td><td><span class="tag t-high">高危</span></td><td>SMB：永恒之蓝一类漏洞的历史重灾区</td></tr><tr><td>127.0.0.1</td><td>6379 / Redis</td><td><span class="tag t-high">高危</span></td><td>Redis：未授权可写入公钥直接拿到 shell</td></tr><tr><td>127.0.0.1</td><td>22 / SSH</td><td><span class="tag t-mid">中危</span></td><td>SSH：端口本身正常，但弱口令会被爆破（见功能 11）</td></tr><tr><td>127.0.0.1</td><td>8080 / HTTP</td><td><span class="tag t-mid">中危</span></td><td>常见管理 / 代理端口，建议确认是否需要对外</td></tr><tr><td>127.0.0.1</td><td>80 / HTTP</td><td><span class="tag t-low">低危</span></td><td>端口 80 开放</td></tr></tbody></table>
+<h3>主机扫描（3 条）</h3>
+<table><thead><tr><th>目标</th><th>发现</th><th>等级</th><th>说明</th></tr></thead><tbody><tr><td>192.168.1.20</td><td>存活主机 dev-pc</td><td><span class="tag t-high">高危</span></td><td>存活主机，且开放高危端口 445（SMB）、3389（远程桌面）</td></tr><tr><td>192.168.1.1</td><td>存活主机 router</td><td><span class="tag t-info">信息</span></td><td>存活主机（Linux），开放端口 80, 443</td></tr><tr><td>192.168.1.31</td><td>存活主机 nas</td><td><span class="tag t-info">信息</span></td><td>存活主机（Linux），开放端口 5000, 5001</td></tr></tbody></table>
+<h3>目录/敏感文件扫描（7 条）</h3>
+<table><thead><tr><th>目标</th><th>发现</th><th>等级</th><th>说明</th></tr></thead><tbody><tr><td>http://127.0.0.1:8900</td><td>/.env</td><td><span class="tag t-high">高危</span></td><td>环境变量文件：数据库口令 / 云密钥明文</td></tr><tr><td>http://127.0.0.1:8900</td><td>/.git/config</td><td><span class="tag t-high">高危</span></td><td>Git 仓库泄露：能还原整套源码与提交历史</td></tr><tr><td>http://127.0.0.1:8900</td><td>/backup/db.sql</td><td><span class="tag t-high">高危</span></td><td>数据库备份：整表数据都在里面</td></tr><tr><td>http://127.0.0.1:8900</td><td>/config.php.bak</td><td><span class="tag t-high">高危</span></td><td>编辑器备份文件：常含配置原文</td></tr><tr><td>http://127.0.0.1:8900</td><td>/admin/</td><td><span class="tag t-mid">中危</span></td><td>后台入口：暴力破解的靶心</td></tr><tr><td>http://127.0.0.1:8900</td><td>/phpinfo.php</td><td><span class="tag t-mid">中危</span></td><td>PHP 配置页：泄露版本与真实磁盘路径</td></tr><tr><td>http://127.0.0.1:8900</td><td>/robots.txt</td><td><span class="tag t-mid">中危</span></td><td>robots.txt：等于把后台路径主动画成地图交出来</td></tr></tbody></table>
+<h3>子域名爆破（4 条）</h3>
+<table><thead><tr><th>目标</th><th>发现</th><th>等级</th><th>说明</th></tr></thead><tbody><tr><td>example.com</td><td>shop.example.com</td><td><span class="tag t-high">高危</span></td><td>悬空 CNAME：可被抢注接管（子域名劫持）</td></tr><tr><td>example.com</td><td>dev.example.com</td><td><span class="tag t-mid">中危</span></td><td>研发 / 测试类子域名，通常防护较弱</td></tr><tr><td>example.com</td><td>oa.example.com</td><td><span class="tag t-mid">中危</span></td><td>解析到内网地址 10.0.0.8：DNS 把内网结构暴露了出去</td></tr><tr><td>example.com</td><td>www.example.com</td><td><span class="tag t-info">信息</span></td><td>子域名存活</td></tr></tbody></table>
+<h3>SSH 暴破（2 条）</h3>
+<table><thead><tr><th>目标</th><th>发现</th><th>等级</th><th>说明</th></tr></thead><tbody><tr><td>127.0.0.1:2222</td><td>admin / 123456</td><td><span class="tag t-high">高危</span></td><td>弱口令可直接登录 SSH，攻击者能完整接管这台机器</td></tr><tr><td>127.0.0.1:2222</td><td>root / root</td><td><span class="tag t-high">高危</span></td><td>弱口令可直接登录 SSH，攻击者能完整接管这台机器</td></tr></tbody></table>
+<h3>whois 查询（1 条）</h3>
+<table><thead><tr><th>目标</th><th>发现</th><th>等级</th><th>说明</th></tr></thead><tbody><tr><td>example.com</td><td>注册商 Example Registrar</td><td><span class="tag t-info">信息</span></td><td>注册人组织 Example Inc；过期时间 2027-03-15。注册信息可被用于社工与钓鱼，建议开启隐私保护</td></tr></tbody></table>
+<h2>四、合规声明</h2>
+<div class="warn">本报告由「Python 综合项目工具箱」自动生成，仅用于自有资产的安全自查与教学演示。所有扫描目标均为本机回环地址（127.0.0.1）或已明确授权的测试环境；报告中出现的账号、口令、密钥均为靶场伪造数据。未经授权对他人系统进行扫描、爆破、注入等行为违反《中华人民共和国刑法》第 285 条、第 286 条及相关法律法规，请勿用于任何非法用途。</div>
+</body></html>
